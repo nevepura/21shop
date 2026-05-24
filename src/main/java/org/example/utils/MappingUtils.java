@@ -110,6 +110,7 @@ public class MappingUtils {
         order.setProductId(entity.getProductId());
         order.setQuantity(entity.getQuantity());
         order.setStatus(entity.getStatus());
+        order.setDeletedAt(entity.getDeletedAt());
         return order;
     }
 
@@ -129,6 +130,7 @@ public class MappingUtils {
         entity.setProductId(order.getProductId());
         entity.setQuantity(order.getQuantity());
         entity.setStatus(order.getStatus());
+        entity.setDeletedAt(order.getDeletedAt());
         return entity;
     }
 }

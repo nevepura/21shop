@@ -42,11 +42,17 @@ public class OrderController {
         return ResponseEntity.ok(response);
     }
 
-    @PatchMapping("/{id}/update")
+    @PatchMapping("/{id}")
     public ResponseEntity<OrderUpdateResponse> update(@PathVariable Integer id, @Valid @RequestBody OrderUpdateRequest request) {
         Order updated = orderService.update(id, MappingUtils.toModel(request.getOrderDto()));
         OrderUpdateResponse response = new OrderUpdateResponse();
         response.setOrderDto(MappingUtils.toDto(updated));
         return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Integer id) {
+        orderService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }

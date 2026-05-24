@@ -3,6 +3,7 @@ package org.example.entity;
 import jakarta.persistence.*;
 import lombok.Data;
 import org.example.model.OrderStatus;
+import java.time.LocalDateTime;
 
 @Data
 @Entity
@@ -16,4 +17,5 @@ public class OrderEntity {
     private Integer quantity;
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
+    private LocalDateTime deletedAt;
 }

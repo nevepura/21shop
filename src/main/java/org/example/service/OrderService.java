@@ -13,6 +13,7 @@ import org.example.utils.MappingUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -41,7 +42,7 @@ public class OrderService {
     }
 
     public Page<Order> getAll(Pageable pageable) {
-        return orderRepository.findAll(pageable)
+        return orderRepository.findAllByDeletedAtIsNull(pageable)
                 .map(MappingUtils::toModel);
     }
 
@@ -59,5 +60,17 @@ public class OrderService {
         if (order.getStatus() != null) entity.setStatus(order.getStatus());
 
         return MappingUtils.toModel(orderRepository.save(entity));
+    }
+
+    public void delete(Integer id) {
+        OrderEntity entity = orderRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Order not found: " + id));
+
+        if (entity.getStatus() == OrderStatus.COMPLETED) {
+            throw new InvalidOrderUpdateException(id, entity.getStatus().name());
+        }
+
+        entity.setDeletedAt(LocalDateTime.now());
+        orderRepository.save(entity);
     }
 }

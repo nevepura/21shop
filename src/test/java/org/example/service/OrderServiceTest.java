@@ -22,6 +22,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -75,7 +76,7 @@ class OrderServiceTest {
     @Test
     void getAll_shouldReturnMappedOrderList() {
         Pageable pageable = PageRequest.of(0, 10);
-        when(orderRepository.findAll(pageable)).thenReturn(new PageImpl<>(List.of(orderEntity)));
+        when(orderRepository.findAllByDeletedAtIsNull(pageable)).thenReturn(new PageImpl<>(List.of(orderEntity)));
 
         Page<Order> result = orderService.getAll(pageable);
 
@@ -85,13 +86,13 @@ class OrderServiceTest {
         assertEquals(10, returned.getClientId());
         assertEquals(20, returned.getProductId());
         assertEquals(3, returned.getQuantity());
-        verify(orderRepository, times(1)).findAll(pageable);
+        verify(orderRepository, times(1)).findAllByDeletedAtIsNull(pageable);
     }
 
     @Test
     void getAll_shouldReturnEmptyListWhenNoOrders() {
         Pageable pageable = PageRequest.of(0, 10);
-        when(orderRepository.findAll(pageable)).thenReturn(new PageImpl<>(List.of()));
+        when(orderRepository.findAllByDeletedAtIsNull(pageable)).thenReturn(new PageImpl<>(List.of()));
 
         Page<Order> result = orderService.getAll(pageable);
 
@@ -139,6 +140,34 @@ class OrderServiceTest {
         when(orderRepository.findById(1)).thenReturn(Optional.of(orderEntity));
 
         assertThrows(InvalidOrderUpdateException.class, () -> orderService.update(1, updateRequest));
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void delete_shouldSoftDeleteBySettingDeletedAt() {
+        when(orderRepository.findById(1)).thenReturn(Optional.of(orderEntity));
+        when(orderRepository.save(any(OrderEntity.class))).thenReturn(orderEntity);
+
+        orderService.delete(1);
+
+        verify(orderRepository).save(argThat(entity -> entity.getDeletedAt() != null));
+        verify(orderRepository, never()).delete(any()); // guard against hard deletion
+    }
+
+    @Test
+    void delete_shouldThrowWhenOrderNotFound() {
+        when(orderRepository.findById(99)).thenReturn(Optional.empty());
+
+        assertThrows(IllegalArgumentException.class, () -> orderService.delete(99));
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void delete_shouldThrowWhenOrderIsCompleted() {
+        orderEntity.setStatus(OrderStatus.COMPLETED);
+        when(orderRepository.findById(1)).thenReturn(Optional.of(orderEntity));
+
+        assertThrows(InvalidOrderUpdateException.class, () -> orderService.delete(1));
         verify(orderRepository, never()).save(any());
     }
 }
