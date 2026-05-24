@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.example.entity.OrderEntity;
 import org.example.entity.ProductEntity;
 import org.example.exception.InsufficientStockException;
+import org.example.exception.InvalidOrderUpdateException;
 import org.example.model.Order;
 import org.example.model.OrderStatus;
 import org.example.repository.OrderRepository;
@@ -42,5 +43,21 @@ public class OrderService {
     public Page<Order> getAll(Pageable pageable) {
         return orderRepository.findAll(pageable)
                 .map(MappingUtils::toModel);
+    }
+
+    public Order update(Integer id, Order order) {
+        OrderEntity entity = orderRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Order not found: " + id));
+
+        if (entity.getStatus() == OrderStatus.COMPLETED) {
+            throw new InvalidOrderUpdateException(id, entity.getStatus().name());
+        }
+
+        if (order.getClientId() != null) entity.setClientId(order.getClientId());
+        if (order.getProductId() != null) entity.setProductId(order.getProductId());
+        if (order.getQuantity() != null) entity.setQuantity(order.getQuantity());
+        if (order.getStatus() != null) entity.setStatus(order.getStatus());
+
+        return MappingUtils.toModel(orderRepository.save(entity));
     }
 }

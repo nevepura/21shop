@@ -3,7 +3,9 @@ package org.example.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.controller.request.OrderAddRequest;
+import org.example.controller.request.OrderUpdateRequest;
 import org.example.controller.response.OrderAddResponse;
+import org.example.controller.response.OrderUpdateResponse;
 import org.example.controller.response.OrderGetAllResponse;
 import org.example.model.Order;
 import org.example.service.OrderService;
@@ -37,6 +39,14 @@ public class OrderController {
         response.setCurrentPage(pageResult.getNumber());
         response.setTotalItems(pageResult.getTotalElements());
         response.setTotalPages(pageResult.getTotalPages());
+        return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{id}/update")
+    public ResponseEntity<OrderUpdateResponse> update(@PathVariable Integer id, @Valid @RequestBody OrderUpdateRequest request) {
+        Order updated = orderService.update(id, MappingUtils.toModel(request.getOrderDto()));
+        OrderUpdateResponse response = new OrderUpdateResponse();
+        response.setOrderDto(MappingUtils.toDto(updated));
         return ResponseEntity.ok(response);
     }
 }

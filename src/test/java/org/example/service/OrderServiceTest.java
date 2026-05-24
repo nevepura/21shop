@@ -2,6 +2,7 @@ package org.example.service;
 
 import org.example.entity.OrderEntity;
 import org.example.entity.ProductEntity;
+import org.example.exception.InvalidOrderUpdateException;
 import org.example.model.Order;
 import org.example.model.OrderStatus;
 import org.example.repository.OrderRepository;
@@ -17,6 +18,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -95,5 +97,48 @@ class OrderServiceTest {
 
         assertNotNull(result);
         assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void update_shouldUpdateFieldsAndReturnUpdatedOrder() {
+        int reqOrderId = 1;
+        int reqQuantity = 5;
+
+        Order updateRequest = new Order();
+        updateRequest.setId(reqOrderId);
+        updateRequest.setQuantity(reqQuantity);
+        updateRequest.setStatus(OrderStatus.COMPLETED);
+
+        OrderEntity updatedEntity = new OrderEntity();
+        updatedEntity.setId(1);
+        updatedEntity.setClientId(10);
+        updatedEntity.setProductId(20);
+        updatedEntity.setQuantity(5);
+        updatedEntity.setStatus(OrderStatus.COMPLETED);
+
+        when(orderRepository.findById(reqOrderId)).thenReturn(Optional.of(orderEntity));
+        when(orderRepository.save(any(OrderEntity.class))).thenReturn(updatedEntity);
+
+        Order result = orderService.update(1, updateRequest);
+
+        assertNotNull(result);
+        assertEquals(OrderStatus.COMPLETED, result.getStatus());
+        assertEquals(reqOrderId, result.getId());
+        assertEquals(reqQuantity, result.getQuantity());
+
+        verify(orderRepository, times(1)).save(any(OrderEntity.class));
+    }
+
+    @Test
+    void update_shouldThrowWhenOrderIsAlreadyCompleted() {
+        orderEntity.setStatus(OrderStatus.COMPLETED);
+
+        Order updateRequest = new Order();
+        updateRequest.setStatus(OrderStatus.COMPLETED);
+
+        when(orderRepository.findById(1)).thenReturn(Optional.of(orderEntity));
+
+        assertThrows(InvalidOrderUpdateException.class, () -> orderService.update(1, updateRequest));
+        verify(orderRepository, never()).save(any());
     }
 }
