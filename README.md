@@ -61,6 +61,12 @@ Orders in `COMPLETED` status cannot be updated or deleted.
 
 Order creation uses **optimistic locking** (`@Version` on `ProductEntity`) to prevent race conditions when multiple orders for the same product are placed simultaneously. Concurrent conflicts return `409 Conflict`.
 
+## Building the App
+
+```bash
+mvn clean install
+```
+
 ## Running the App
 
 ```bash
