@@ -9,10 +9,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
 import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -78,25 +81,27 @@ class ClientServiceTest {
 
     @Test
     void getAll_shouldReturnMappedClientList() {
-        when(clientRepository.findAll()).thenReturn(List.of(clientEntity));
+        Pageable pageable = PageRequest.of(0, 10);
+        when(clientRepository.findAll(pageable)).thenReturn(new PageImpl<>(List.of(clientEntity)));
 
-        List<Client> result = clientService.getAll();
+        Page<Client> result = clientService.getAll(pageable);
 
-        assertEquals(1, result.size());
-        Client returned = result.get(0);
+        assertEquals(1, result.getTotalElements());
+        Client returned = result.getContent().get(0);
         assertEquals(1, returned.getId());
         assertEquals("Mario", returned.getName());
         assertEquals("Rossi", returned.getSurname());
         assertEquals("RSSMRA90A15H501Z", returned.getFiscalCode());
         assertEquals("mario.rossi@example.com", returned.getEmail());
-        verify(clientRepository, times(1)).findAll();
+        verify(clientRepository, times(1)).findAll(pageable);
     }
 
     @Test
     void getAll_shouldReturnEmptyListWhenNoClients() {
-        when(clientRepository.findAll()).thenReturn(List.of());
+        Pageable pageable = PageRequest.of(0, 10);
+        when(clientRepository.findAll(pageable)).thenReturn(new PageImpl<>(List.of()));
 
-        List<Client> result = clientService.getAll();
+        Page<Client> result = clientService.getAll(pageable);
 
         assertNotNull(result);
         assertTrue(result.isEmpty());

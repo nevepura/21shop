@@ -8,6 +8,8 @@ import org.example.controller.response.OrderGetAllResponse;
 import org.example.model.Order;
 import org.example.service.OrderService;
 import org.example.utils.MappingUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -28,11 +30,13 @@ public class OrderController {
     }
 
     @GetMapping
-    public ResponseEntity<OrderGetAllResponse> getAll() {
+    public ResponseEntity<OrderGetAllResponse> getAll(Pageable pageable) {
+        Page<Order> pageResult = orderService.getAll(pageable);
         OrderGetAllResponse response = new OrderGetAllResponse();
-        response.setOrders(orderService.getAll().stream()
-                .map(MappingUtils::toDto)
-                .toList());
+        response.setOrders(pageResult.stream().map(MappingUtils::toDto).toList());
+        response.setCurrentPage(pageResult.getNumber());
+        response.setTotalItems(pageResult.getTotalElements());
+        response.setTotalPages(pageResult.getTotalPages());
         return ResponseEntity.ok(response);
     }
 }

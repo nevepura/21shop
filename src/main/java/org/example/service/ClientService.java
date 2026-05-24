@@ -5,6 +5,8 @@ import org.example.entity.ClientEntity;
 import org.example.model.Client;
 import org.example.repository.ClientRepository;
 import org.example.utils.MappingUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,10 +17,9 @@ public class ClientService {
 
     private final ClientRepository clientRepository;
 
-    public List<Client> getAll() {
-        return clientRepository.findAll().stream()
-                .map(MappingUtils::toModel)
-                .toList();
+    public Page<Client> getAll(Pageable pageable) {
+        return clientRepository.findAll(pageable)
+                .map(MappingUtils::toModel);
     }
 
     public Client save(Client client) {

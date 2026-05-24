@@ -5,9 +5,9 @@ import org.example.entity.ProductEntity;
 import org.example.model.Product;
 import org.example.repository.ProductRepository;
 import org.example.utils.MappingUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -21,9 +21,8 @@ public class ProductService {
         return product;
     }
 
-    public List<Product> getAll() {
-        return productRepository.findAll().stream()
-                .map(MappingUtils::toModel)
-                .toList();
+    public Page<Product> getAll(Pageable pageable) {
+        return productRepository.findAll(pageable)
+                .map(MappingUtils::toModel);
     }
 }

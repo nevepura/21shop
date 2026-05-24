@@ -9,6 +9,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -20,6 +24,9 @@ class OrderServiceTest {
 
     @Mock
     private OrderRepository orderRepository;
+
+    @Mock
+    private org.example.repository.ProductRepository productRepository;
 
     @InjectMocks
     private OrderService orderService;
@@ -37,27 +44,28 @@ class OrderServiceTest {
 
     @Test
     void getAll_shouldReturnMappedOrderList() {
-        when(orderRepository.findAll()).thenReturn(List.of(orderEntity));
+        Pageable pageable = PageRequest.of(0, 10);
+        when(orderRepository.findAll(pageable)).thenReturn(new PageImpl<>(List.of(orderEntity)));
 
-        List<Order> result = orderService.getAll();
+        Page<Order> result = orderService.getAll(pageable);
 
-        assertEquals(1, result.size());
-        Order returned = result.get(0);
+        assertEquals(1, result.getTotalElements());
+        Order returned = result.getContent().get(0);
         assertEquals(1, returned.getId());
         assertEquals(10, returned.getClientId());
         assertEquals(20, returned.getProductId());
         assertEquals(3, returned.getQuantity());
-        verify(orderRepository, times(1)).findAll();
+        verify(orderRepository, times(1)).findAll(pageable);
     }
 
     @Test
     void getAll_shouldReturnEmptyListWhenNoOrders() {
-        when(orderRepository.findAll()).thenReturn(List.of());
+        Pageable pageable = PageRequest.of(0, 10);
+        when(orderRepository.findAll(pageable)).thenReturn(new PageImpl<>(List.of()));
 
-        List<Order> result = orderService.getAll();
+        Page<Order> result = orderService.getAll(pageable);
 
         assertNotNull(result);
         assertTrue(result.isEmpty());
     }
 }
-

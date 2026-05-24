@@ -7,6 +7,8 @@ import org.example.controller.response.ClientGetAllResponse;
 import org.example.model.Client;
 import org.example.service.ClientService;
 import org.example.utils.MappingUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -27,11 +29,16 @@ public class ClientController {
     }
 
     @GetMapping()
-    public ResponseEntity<ClientGetAllResponse> getAll() {
+    public ResponseEntity<ClientGetAllResponse> getAll(
+            Pageable pageable) {
+        Page<Client> pageResult = clientService.getAll(pageable);
+
         ClientGetAllResponse response = new ClientGetAllResponse();
-        response.setClients(clientService.getAll().stream()
-                .map(MappingUtils::toDto)
-                .toList());
+        response.setClients(pageResult.stream().map(MappingUtils::toDto).toList());
+        response.setCurrentPage(pageResult.getNumber());
+        response.setTotalItems(pageResult.getTotalElements());
+        response.setTotalPages(pageResult.getTotalPages());
+
         return ResponseEntity.ok(response);
     }
 }

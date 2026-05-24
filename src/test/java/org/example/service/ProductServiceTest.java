@@ -9,6 +9,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -71,27 +75,28 @@ class ProductServiceTest {
 
     @Test
     void getAll_shouldReturnMappedProductList() {
-        when(productRepository.findAll()).thenReturn(List.of(productEntity));
+        Pageable pageable = PageRequest.of(0, 10);
+        when(productRepository.findAll(pageable)).thenReturn(new PageImpl<>(List.of(productEntity)));
 
-        List<Product> result = productService.getAll();
+        Page<Product> result = productService.getAll(pageable);
 
-        assertEquals(1, result.size());
-        Product returned = result.get(0);
+        assertEquals(1, result.getTotalElements());
+        Product returned = result.getContent().get(0);
         assertEquals(1, returned.getId());
         assertEquals("PROD-001", returned.getCode());
         assertEquals("Laptop", returned.getName());
         assertEquals(10, returned.getStock());
-        verify(productRepository, times(1)).findAll();
+        verify(productRepository, times(1)).findAll(pageable);
     }
 
     @Test
     void getAll_shouldReturnEmptyListWhenNoProducts() {
-        when(productRepository.findAll()).thenReturn(List.of());
+        Pageable pageable = PageRequest.of(0, 10);
+        when(productRepository.findAll(pageable)).thenReturn(new PageImpl<>(List.of()));
 
-        List<Product> result = productService.getAll();
+        Page<Product> result = productService.getAll(pageable);
 
         assertNotNull(result);
         assertTrue(result.isEmpty());
     }
 }
-

@@ -7,6 +7,8 @@ import org.example.controller.response.ProductGetAllResponse;
 import org.example.model.Product;
 import org.example.service.ProductService;
 import org.example.utils.MappingUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -27,11 +29,13 @@ public class ProductController {
     }
 
     @GetMapping()
-    public ResponseEntity<ProductGetAllResponse> getAll() {
+    public ResponseEntity<ProductGetAllResponse> getAll(Pageable pageable) {
+        Page<Product> pageResult = productService.getAll(pageable);
         ProductGetAllResponse response = new ProductGetAllResponse();
-        response.setProducts(productService.getAll().stream()
-                .map(MappingUtils::toDto)
-                .toList());
+        response.setProducts(pageResult.stream().map(MappingUtils::toDto).toList());
+        response.setCurrentPage(pageResult.getNumber());
+        response.setTotalItems(pageResult.getTotalElements());
+        response.setTotalPages(pageResult.getTotalPages());
         return ResponseEntity.ok(response);
     }
 }
