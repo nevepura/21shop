@@ -13,5 +13,7 @@ public class ProductEntity {
     private String code;
     private String name;
     private Integer stock;
+    @Version
+    private Long version;
 }
 
