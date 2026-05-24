@@ -2,6 +2,7 @@ package org.example.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import org.example.model.OrderStatus;
 
 @Data
 @Entity
@@ -13,5 +14,6 @@ public class OrderEntity {
     private Integer clientId;
     private Integer productId;
     private Integer quantity;
+    @Enumerated(EnumType.STRING)
+    private OrderStatus status;
 }
-

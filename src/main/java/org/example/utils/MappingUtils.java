@@ -99,6 +99,7 @@ public class MappingUtils {
         order.setClientId(dto.getClientId());
         order.setProductId(dto.getProductId());
         order.setQuantity(dto.getQuantity());
+        order.setStatus(dto.getStatus());
         return order;
     }
 
@@ -108,6 +109,7 @@ public class MappingUtils {
         order.setClientId(entity.getClientId());
         order.setProductId(entity.getProductId());
         order.setQuantity(entity.getQuantity());
+        order.setStatus(entity.getStatus());
         return order;
     }
 
@@ -117,6 +119,7 @@ public class MappingUtils {
         dto.setClientId(order.getClientId());
         dto.setProductId(order.getProductId());
         dto.setQuantity(order.getQuantity());
+        dto.setStatus(order.getStatus());
         return dto;
     }
 
@@ -125,6 +128,7 @@ public class MappingUtils {
         entity.setClientId(order.getClientId());
         entity.setProductId(order.getProductId());
         entity.setQuantity(order.getQuantity());
+        entity.setStatus(order.getStatus());
         return entity;
     }
 }

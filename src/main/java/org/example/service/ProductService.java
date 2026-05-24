@@ -17,8 +17,7 @@ public class ProductService {
 
     public Product save(Product product) {
         ProductEntity saved = productRepository.save(MappingUtils.toEntity(product));
-        product.setId(saved.getId());
-        return product;
+        return MappingUtils.toModel(saved);
     }
 
     public Page<Product> getAll(Pageable pageable) {

@@ -1,7 +1,9 @@
 package org.example.service;
 
 import org.example.entity.OrderEntity;
+import org.example.entity.ProductEntity;
 import org.example.model.Order;
+import org.example.model.OrderStatus;
 import org.example.repository.OrderRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,6 +19,7 @@ import org.springframework.data.domain.Pageable;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -40,6 +43,31 @@ class OrderServiceTest {
         orderEntity.setClientId(10);
         orderEntity.setProductId(20);
         orderEntity.setQuantity(3);
+        orderEntity.setStatus(OrderStatus.STARTED);
+    }
+
+    @Test
+    void save_shouldReturnOrderWithStatusStarted() {
+        ProductEntity product = new ProductEntity();
+        product.setId(20);
+        product.setStock(10);
+
+        Order order = new Order();
+        order.setClientId(10);
+        order.setProductId(20);
+        order.setQuantity(3);
+
+        when(productRepository.findById(20)).thenReturn(java.util.Optional.of(product));
+        when(orderRepository.save(any(OrderEntity.class))).thenReturn(orderEntity);
+
+        Order result = orderService.save(order);
+
+        assertNotNull(result);
+        assertEquals(OrderStatus.STARTED, result.getStatus());
+        assertEquals(1, result.getId());
+        assertEquals(10, result.getClientId());
+        assertEquals(20, result.getProductId());
+        assertEquals(3, result.getQuantity());
     }
 
     @Test

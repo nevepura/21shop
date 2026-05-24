@@ -24,7 +24,6 @@ public class ClientService {
 
     public Client save(Client client) {
         ClientEntity saved = clientRepository.save(MappingUtils.toEntity(client));
-        client.setId(saved.getId());
-        return client;
+        return MappingUtils.toModel(saved);
     }
 }

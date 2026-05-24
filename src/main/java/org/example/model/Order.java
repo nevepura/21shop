@@ -8,4 +8,5 @@ public class Order {
     private Integer clientId;
     private Integer productId;
     private Integer quantity;
+    private OrderStatus status;
 }
