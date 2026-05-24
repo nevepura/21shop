@@ -13,6 +13,7 @@ import org.example.utils.MappingUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 
 @Service
@@ -22,6 +23,7 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
 
+    @Transactional
     public Order save(Order order) {
         ProductEntity product = productRepository.findById(order.getProductId())
                 .orElseThrow(() -> new IllegalArgumentException("Product not found: " + order.getProductId()));
