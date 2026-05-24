@@ -1,14 +1,14 @@
 package org.example.utils;
 
-import org.example.dto.ClientDto;
-import org.example.dto.OrderDto;
-import org.example.dto.ProductDto;
-import org.example.entity.ClientEntity;
-import org.example.entity.OrderEntity;
-import org.example.entity.ProductEntity;
-import org.example.model.Client;
-import org.example.model.Order;
-import org.example.model.Product;
+import org.example.client.dto.ClientDto;
+import org.example.order.dto.OrderDto;
+import org.example.product.dto.ProductDto;
+import org.example.client.entity.ClientEntity;
+import org.example.order.entity.OrderEntity;
+import org.example.product.entity.ProductEntity;
+import org.example.client.model.Client;
+import org.example.order.model.Order;
+import org.example.product.model.Product;
 
 public class MappingUtils {
 
