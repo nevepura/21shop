@@ -1,14 +1,16 @@
 package org.example.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.example.dto.OrderDto;
+import org.example.controller.request.OrderAddRequest;
+import org.example.controller.response.OrderAddResponse;
+import org.example.controller.response.OrderGetAllResponse;
 import org.example.model.Order;
 import org.example.service.OrderService;
 import org.example.utils.MappingUtils;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/orders")
@@ -18,18 +20,19 @@ public class OrderController {
     private final OrderService orderService;
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public OrderDto add(@RequestBody OrderDto orderDto) {
-        Order saved = orderService.save(MappingUtils.toModel(orderDto));
-        return MappingUtils.toDto(saved);
+    public ResponseEntity<OrderAddResponse> add(@Valid @RequestBody OrderAddRequest request) {
+        Order saved = orderService.save(MappingUtils.toModel(request.getOrderDto()));
+        OrderAddResponse response = new OrderAddResponse();
+        response.setOrderDto(MappingUtils.toDto(saved));
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @GetMapping()
-    @ResponseStatus(HttpStatus.OK)
-    public List<OrderDto> getAll() {
-        return orderService.getAll().stream()
+    @GetMapping
+    public ResponseEntity<OrderGetAllResponse> getAll() {
+        OrderGetAllResponse response = new OrderGetAllResponse();
+        response.setOrders(orderService.getAll().stream()
                 .map(MappingUtils::toDto)
-                .toList();
+                .toList());
+        return ResponseEntity.ok(response);
     }
 }
-

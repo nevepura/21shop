@@ -1,14 +1,15 @@
 package org.example.controller;
 
 import lombok.RequiredArgsConstructor;
-import org.example.dto.ClientDto;
+import org.example.controller.request.ClientAddRequest;
+import org.example.controller.response.ClientAddResponse;
+import org.example.controller.response.ClientGetAllResponse;
 import org.example.model.Client;
 import org.example.service.ClientService;
 import org.example.utils.MappingUtils;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/clients")
@@ -18,17 +19,19 @@ public class ClientController {
     private final ClientService clientService;
 
     @PostMapping()
-    @ResponseStatus(HttpStatus.CREATED)
-    public ClientDto save(@RequestBody ClientDto clientDto) {
-        Client saved = clientService.save(MappingUtils.toModel(clientDto));
-        return MappingUtils.toDto(saved);
+    public ResponseEntity<ClientAddResponse> add(@RequestBody ClientAddRequest request) {
+        Client saved = clientService.save(MappingUtils.toModel(request.getClientDto()));
+        ClientAddResponse response = new ClientAddResponse();
+        response.setClientDto(MappingUtils.toDto(saved));
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping()
-    @ResponseStatus(HttpStatus.OK)
-    public List<ClientDto> getAll() {
-        return clientService.getAll().stream()
+    public ResponseEntity<ClientGetAllResponse> getAll() {
+        ClientGetAllResponse response = new ClientGetAllResponse();
+        response.setClients(clientService.getAll().stream()
                 .map(MappingUtils::toDto)
-                .toList();
+                .toList());
+        return ResponseEntity.ok(response);
     }
 }
