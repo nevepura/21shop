@@ -41,13 +41,14 @@ class ClientServiceTest {
         client.setFiscalCode("RSSMRA90A15H501Z");
         client.setEmail("mario.rossi@example.com");
 
-        clientEntity = new ClientEntity();
-        clientEntity.setId(1);
-        clientEntity.setName("Mario");
-        clientEntity.setSurname("Rossi");
-        clientEntity.setBirthDate(LocalDateTime.of(1990, 1, 15, 0, 0));
-        clientEntity.setFiscalCode("RSSMRA90A15H501Z");
-        clientEntity.setEmail("mario.rossi@example.com");
+        clientEntity = ClientEntity.builder()
+                .id(1)
+                .name("Mario")
+                .surname("Rossi")
+                .birthDate(LocalDateTime.of(1990, 1, 15, 0, 0))
+                .fiscalCode("RSSMRA90A15H501Z")
+                .email("mario.rossi@example.com")
+                .build();
     }
 
     @Test

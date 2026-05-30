@@ -39,11 +39,12 @@ class ProductServiceTest {
         product.setName("Laptop");
         product.setStock(10);
 
-        productEntity = new ProductEntity();
-        productEntity.setId(1);
-        productEntity.setCode("PROD-001");
-        productEntity.setName("Laptop");
-        productEntity.setStock(10);
+        productEntity = ProductEntity.builder()
+                .id(1)
+                .code("PROD-001")
+                .name("Laptop")
+                .stock(10)
+                .build();
     }
 
     @Test

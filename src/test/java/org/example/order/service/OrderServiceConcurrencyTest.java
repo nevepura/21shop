@@ -35,10 +35,11 @@ class OrderServiceConcurrencyTest {
     void optimisticLocking_shouldThrowWhenVersionIsStale() {
         // 1. Persist a product so it gets version = 0
         Integer productId = transactionTemplate.execute(status -> {
-            ProductEntity p = new ProductEntity();
-            p.setCode("PROD-OL");
-            p.setName("Optimistic Lock Test");
-            p.setStock(10);
+            ProductEntity p = ProductEntity.builder()
+                    .code("PROD-OL")
+                    .name("Optimistic Lock Test")
+                    .stock(10)
+                    .build();
             return productRepository.save(p).getId();
         });
 

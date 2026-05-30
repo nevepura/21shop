@@ -1,11 +1,15 @@
 package org.example.order.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.*;
 import org.example.order.model.OrderStatus;
 import java.time.LocalDateTime;
 
-@Data
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
 @Table(name = "T_ORDER")
 public class OrderEntity {

@@ -1,15 +1,14 @@
 package org.example.client.dto;
 
-import lombok.Data;
+import lombok.Builder;
 import java.time.LocalDateTime;
 
-@Data
-public class ClientDto {
-    private Integer id;
-    private String name;
-    private String surname;
-    private LocalDateTime birthDate;
-    private String fiscalCode;
-    private String email;
-}
-
+@Builder
+public record ClientDto(
+        Integer id,
+        String name,
+        String surname,
+        LocalDateTime birthDate,
+        String fiscalCode,
+        String email
+) {}

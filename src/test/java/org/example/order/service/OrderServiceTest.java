@@ -42,12 +42,13 @@ class OrderServiceTest {
 
     @BeforeEach
     void setUp() {
-        orderEntity = new OrderEntity();
-        orderEntity.setId(1);
-        orderEntity.setClientId(10);
-        orderEntity.setProductId(20);
-        orderEntity.setQuantity(3);
-        orderEntity.setStatus(OrderStatus.STARTED);
+        orderEntity = OrderEntity.builder()
+                .id(1)
+                .clientId(10)
+                .productId(20)
+                .quantity(3)
+                .status(OrderStatus.STARTED)
+                .build();
     }
 
     @Test
@@ -112,12 +113,13 @@ class OrderServiceTest {
         updateRequest.setQuantity(reqQuantity);
         updateRequest.setStatus(OrderStatus.COMPLETED);
 
-        OrderEntity updatedEntity = new OrderEntity();
-        updatedEntity.setId(1);
-        updatedEntity.setClientId(10);
-        updatedEntity.setProductId(20);
-        updatedEntity.setQuantity(5);
-        updatedEntity.setStatus(OrderStatus.COMPLETED);
+        OrderEntity updatedEntity = OrderEntity.builder()
+                .id(1)
+                .clientId(10)
+                .productId(20)
+                .quantity(5)
+                .status(OrderStatus.COMPLETED)
+                .build();
 
         when(orderRepository.findById(reqOrderId)).thenReturn(Optional.of(orderEntity));
         when(orderRepository.save(any(OrderEntity.class))).thenReturn(updatedEntity);

@@ -15,24 +15,24 @@ public class MappingUtils {
     // Client
     public static Client toModel(ClientDto dto) {
         Client client = new Client();
-        client.setId(dto.getId());
-        client.setName(dto.getName());
-        client.setSurname(dto.getSurname());
-        client.setBirthDate(dto.getBirthDate());
-        client.setFiscalCode(dto.getFiscalCode());
-        client.setEmail(dto.getEmail());
+        client.setId(dto.id());
+        client.setName(dto.name());
+        client.setSurname(dto.surname());
+        client.setBirthDate(dto.birthDate());
+        client.setFiscalCode(dto.fiscalCode());
+        client.setEmail(dto.email());
         return client;
     }
 
     public static ClientDto toDto(Client client) {
-        ClientDto dto = new ClientDto();
-        dto.setId(client.getId());
-        dto.setName(client.getName());
-        dto.setSurname(client.getSurname());
-        dto.setBirthDate(client.getBirthDate());
-        dto.setFiscalCode(client.getFiscalCode());
-        dto.setEmail(client.getEmail());
-        return dto;
+        return ClientDto.builder()
+                .id(client.getId())
+                .name(client.getName())
+                .surname(client.getSurname())
+                .birthDate(client.getBirthDate())
+                .fiscalCode(client.getFiscalCode())
+                .email(client.getEmail())
+                .build();
     }
 
     public static Client toModel(ClientEntity entity) {
@@ -47,32 +47,32 @@ public class MappingUtils {
     }
 
     public static ClientEntity toEntity(Client client) {
-        ClientEntity entity = new ClientEntity();
-        entity.setName(client.getName());
-        entity.setSurname(client.getSurname());
-        entity.setBirthDate(client.getBirthDate());
-        entity.setFiscalCode(client.getFiscalCode());
-        entity.setEmail(client.getEmail());
-        return entity;
+        return ClientEntity.builder()
+                .name(client.getName())
+                .surname(client.getSurname())
+                .birthDate(client.getBirthDate())
+                .fiscalCode(client.getFiscalCode())
+                .email(client.getEmail())
+                .build();
     }
 
     // Product
     public static Product toModel(ProductDto dto) {
         Product product = new Product();
-        product.setId(dto.getId());
-        product.setCode(dto.getCode());
-        product.setName(dto.getName());
-        product.setStock(dto.getStock());
+        product.setId(dto.id());
+        product.setCode(dto.code());
+        product.setName(dto.name());
+        product.setStock(dto.stock());
         return product;
     }
 
     public static ProductDto toDto(Product product) {
-        ProductDto dto = new ProductDto();
-        dto.setId(product.getId());
-        dto.setCode(product.getCode());
-        dto.setName(product.getName());
-        dto.setStock(product.getStock());
-        return dto;
+        return ProductDto.builder()
+                .id(product.getId())
+                .code(product.getCode())
+                .name(product.getName())
+                .stock(product.getStock())
+                .build();
     }
 
     public static Product toModel(ProductEntity entity) {
@@ -85,21 +85,21 @@ public class MappingUtils {
     }
 
     public static ProductEntity toEntity(Product product) {
-        ProductEntity entity = new ProductEntity();
-        entity.setCode(product.getCode());
-        entity.setName(product.getName());
-        entity.setStock(product.getStock());
-        return entity;
+        return ProductEntity.builder()
+                .code(product.getCode())
+                .name(product.getName())
+                .stock(product.getStock())
+                .build();
     }
 
     // Order
     public static Order toModel(OrderDto dto) {
         Order order = new Order();
-        order.setId(dto.getId());
-        order.setClientId(dto.getClientId());
-        order.setProductId(dto.getProductId());
-        order.setQuantity(dto.getQuantity());
-        order.setStatus(dto.getStatus());
+        order.setId(dto.id());
+        order.setClientId(dto.clientId());
+        order.setProductId(dto.productId());
+        order.setQuantity(dto.quantity());
+        order.setStatus(dto.status());
         return order;
     }
 
@@ -115,22 +115,22 @@ public class MappingUtils {
     }
 
     public static OrderDto toDto(Order order) {
-        OrderDto dto = new OrderDto();
-        dto.setId(order.getId());
-        dto.setClientId(order.getClientId());
-        dto.setProductId(order.getProductId());
-        dto.setQuantity(order.getQuantity());
-        dto.setStatus(order.getStatus());
-        return dto;
+        return OrderDto.builder()
+                .id(order.getId())
+                .clientId(order.getClientId())
+                .productId(order.getProductId())
+                .quantity(order.getQuantity())
+                .status(order.getStatus())
+                .build();
     }
 
     public static OrderEntity toEntity(Order order) {
-        OrderEntity entity = new OrderEntity();
-        entity.setClientId(order.getClientId());
-        entity.setProductId(order.getProductId());
-        entity.setQuantity(order.getQuantity());
-        entity.setStatus(order.getStatus());
-        entity.setDeletedAt(order.getDeletedAt());
-        return entity;
+        return OrderEntity.builder()
+                .clientId(order.getClientId())
+                .productId(order.getProductId())
+                .quantity(order.getQuantity())
+                .status(order.getStatus())
+                .deletedAt(order.getDeletedAt())
+                .build();
     }
 }
