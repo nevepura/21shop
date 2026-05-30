@@ -37,7 +37,9 @@ public class OrderServiceImpl implements OrderService {
         OrderEntity saved = orderRepository.save(entity);
 
         productService.updateStock(product.getId(), product.getStock() - order.getQuantity());
-
+        try{
+            Thread.sleep(5000);
+        }catch (Exception e){}
         return MappingUtils.toModel(saved);
     }
 

@@ -38,10 +38,10 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public Product updateStock(Integer id, int newStock) {
-        Product product = findById(id);
-        product.setStock(newStock);
-        product.setStock(newStock);
-        return save(product);
+    public Product updateStock(Integer productId, int newStock) {
+        ProductEntity entity = productRepository.findById(productId)
+                .orElseThrow(() -> new IllegalArgumentException("Product not found: " + productId));
+        entity.setStock(newStock);
+        return MappingUtils.toModel(productRepository.save(entity));
     }
 }
