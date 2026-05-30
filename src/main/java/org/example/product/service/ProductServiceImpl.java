@@ -8,6 +8,8 @@ import org.example.utils.MappingUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -25,5 +27,21 @@ public class ProductServiceImpl implements ProductService {
     public Page<Product> getAll(Pageable pageable) {
         return productRepository.findAll(pageable)
                 .map(MappingUtils::toModel);
+    }
+
+    @Override
+    public Product findById(Integer id) {
+        return productRepository.findById(id)
+                .map(MappingUtils::toModel)
+                .orElseThrow(() -> new IllegalArgumentException("Product not found: " + id));
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public Product updateStock(Integer id, int newStock) {
+        Product product = findById(id);
+        product.setStock(newStock);
+        product.setStock(newStock);
+        return save(product);
     }
 }

@@ -2,6 +2,8 @@ package org.example.order.service;
 
 import org.example.order.entity.OrderEntity;
 import org.example.product.entity.ProductEntity;
+import org.example.product.model.Product;
+import org.example.product.service.ProductService;
 import org.example.exception.InvalidOrderUpdateException;
 import org.example.order.model.Order;
 import org.example.order.model.OrderStatus;
@@ -21,8 +23,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -32,7 +33,7 @@ class OrderServiceTest {
     private OrderRepository orderRepository;
 
     @Mock
-    private org.example.product.repository.ProductRepository productRepository;
+    private ProductService productService;
 
     @InjectMocks
     private OrderServiceImpl orderService;
@@ -51,7 +52,7 @@ class OrderServiceTest {
 
     @Test
     void save_shouldReturnOrderWithStatusStarted() {
-        ProductEntity product = new ProductEntity();
+        Product product = new Product();
         product.setId(20);
         product.setStock(10);
 
@@ -60,7 +61,8 @@ class OrderServiceTest {
         order.setProductId(20);
         order.setQuantity(3);
 
-        when(productRepository.findById(20)).thenReturn(java.util.Optional.of(product));
+        when(productService.findById(20)).thenReturn(product);
+        when(productService.updateStock(eq(20), anyInt())).thenReturn(product);
         when(orderRepository.save(any(OrderEntity.class))).thenReturn(orderEntity);
 
         Order result = orderService.save(order);

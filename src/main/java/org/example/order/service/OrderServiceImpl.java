@@ -2,13 +2,13 @@ package org.example.order.service;
 
 import lombok.RequiredArgsConstructor;
 import org.example.order.entity.OrderEntity;
-import org.example.product.entity.ProductEntity;
 import org.example.exception.InsufficientStockException;
 import org.example.exception.InvalidOrderUpdateException;
 import org.example.order.model.Order;
 import org.example.order.model.OrderStatus;
 import org.example.order.repository.OrderRepository;
-import org.example.product.repository.ProductRepository;
+import org.example.product.model.Product;
+import org.example.product.service.ProductService;
 import org.example.utils.MappingUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -21,25 +21,22 @@ import java.time.LocalDateTime;
 public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository orderRepository;
-    private final ProductRepository productRepository;
+    private final ProductService productService;
 
     @Override
     @Transactional
     public Order save(Order order) {
-        ProductEntity product = productRepository.findById(order.getProductId())
-                .orElseThrow(() -> new IllegalArgumentException("Product not found: " + order.getProductId()));
+        Product product = productService.findById(order.getProductId());
 
         if (product.getStock() < order.getQuantity()) {
             throw new InsufficientStockException(order.getProductId(), product.getStock(), order.getQuantity());
         }
-
+        order.setStatus(OrderStatus.STARTED);
         OrderEntity entity = MappingUtils.toEntity(order);
-        entity.setStatus(OrderStatus.STARTED);
 
         OrderEntity saved = orderRepository.save(entity);
 
-        product.setStock(product.getStock() - order.getQuantity());
-        productRepository.save(product);
+        productService.updateStock(product.getId(), product.getStock() - order.getQuantity());
 
         return MappingUtils.toModel(saved);
     }
