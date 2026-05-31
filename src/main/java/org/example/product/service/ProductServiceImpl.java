@@ -18,7 +18,8 @@ public class ProductServiceImpl implements ProductService {
     private final ProductRepository productRepository;
 
     @Override
-    public Product save(Product product) {
+    public Product add(Product product) {
+        product.setId(null);
         ProductEntity saved = productRepository.save(MappingUtils.toEntity(product));
         return MappingUtils.toModel(saved);
     }
@@ -37,7 +38,6 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public Product updateStock(Integer productId, int newStock) {
         ProductEntity entity = productRepository.findById(productId)
                 .orElseThrow(() -> new IllegalArgumentException("Product not found: " + productId));

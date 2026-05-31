@@ -15,6 +15,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -25,21 +26,23 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public Order save(Order order) {
+    public Order add(Order order) {
         Product product = productService.findById(order.getProductId());
 
         if (product.getStock() < order.getQuantity()) {
             throw new InsufficientStockException(order.getProductId(), product.getStock(), order.getQuantity());
         }
-        order.setStatus(OrderStatus.STARTED);
-        OrderEntity entity = MappingUtils.toEntity(order);
 
+        order.setId(null);
+        order.setStatus(OrderStatus.STARTED);
+
+        OrderEntity entity = MappingUtils.toEntity(order);
         OrderEntity saved = orderRepository.save(entity);
 
         productService.updateStock(product.getId(), product.getStock() - order.getQuantity());
-        try{
-            Thread.sleep(5000);
-        }catch (Exception e){}
+//        try{
+//            Thread.sleep(5000);
+//        }catch (Exception e){}
         return MappingUtils.toModel(saved);
     }
 
@@ -49,27 +52,38 @@ public class OrderServiceImpl implements OrderService {
                 .map(MappingUtils::toModel);
     }
 
-    @Override
-    public Order update(Integer id, Order order) {
-        OrderEntity entity = orderRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Order not found: " + id));
+    private Order findById(Integer id){
+        var x =  orderRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Order not found: " + id));
+        return MappingUtils.toModel(x);
+    }
 
-        if (entity.getStatus() == OrderStatus.COMPLETED) {
-            throw new InvalidOrderUpdateException(id, entity.getStatus().name());
+    @Override
+    public Order updateStatus(Integer id, OrderStatus status) {
+        Order order = findById(id);
+
+        if (order.getDeletedAt() != null) {
+            throw new InvalidOrderUpdateException(id, "DELETED");
         }
 
-        if (order.getClientId() != null) entity.setClientId(order.getClientId());
-        if (order.getProductId() != null) entity.setProductId(order.getProductId());
-        if (order.getQuantity() != null) entity.setQuantity(order.getQuantity());
-        if (order.getStatus() != null) entity.setStatus(order.getStatus());
+        if (order.getStatus() == OrderStatus.COMPLETED ) {
+            throw new InvalidOrderUpdateException(id, order.getStatus().name());
+        }
 
-        return MappingUtils.toModel(orderRepository.save(entity));
+        if (status != null) order.setStatus(status);
+
+        OrderEntity updatedEntity = orderRepository.save(MappingUtils.toEntity(order));
+
+        return MappingUtils.toModel(updatedEntity);
     }
 
     @Override
     public void delete(Integer id) {
         OrderEntity entity = orderRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found: " + id));
+
+        if (entity.getDeletedAt() != null) {
+            throw new InvalidOrderUpdateException(id, "DELETED");
+        }
 
         if (entity.getStatus() == OrderStatus.COMPLETED) {
             throw new InvalidOrderUpdateException(id, entity.getStatus().name());

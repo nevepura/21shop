@@ -2,11 +2,11 @@ package org.example.order.controller.request;
 
 import jakarta.validation.Valid;
 import lombok.Data;
-import org.example.order.dto.OrderDto;
+import lombok.NonNull;
+import org.example.order.model.OrderStatus;
 
 @Data
 public class OrderUpdateRequest {
-    @Valid
-    private OrderDto orderDto;
+    @NonNull
+    private OrderStatus status;
 }
-

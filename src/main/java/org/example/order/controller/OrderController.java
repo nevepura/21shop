@@ -25,7 +25,7 @@ public class OrderController {
 
     @PostMapping
     public ResponseEntity<OrderAddResponse> add(@Valid @RequestBody OrderAddRequest request) {
-        Order saved = orderService.save(MappingUtils.toModel(request.getOrderDto()));
+        Order saved = orderService.add(MappingUtils.toModel(request.getOrderDto()));
         OrderAddResponse response = new OrderAddResponse();
         response.setOrderDto(MappingUtils.toDto(saved));
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -43,8 +43,8 @@ public class OrderController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<OrderUpdateResponse> update(@PathVariable Integer id, @Valid @RequestBody OrderUpdateRequest request) {
-        Order updated = orderService.update(id, MappingUtils.toModel(request.getOrderDto()));
+    public ResponseEntity<OrderUpdateResponse> updateStatus(@PathVariable Integer id, @RequestBody OrderUpdateRequest request) {
+        Order updated = orderService.updateStatus(id, request.getStatus());
         OrderUpdateResponse response = new OrderUpdateResponse();
         response.setOrderDto(MappingUtils.toDto(updated));
         return ResponseEntity.ok(response);

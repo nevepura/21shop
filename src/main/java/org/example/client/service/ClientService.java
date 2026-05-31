@@ -5,7 +5,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 public interface ClientService {
-    Client save(Client client);
+    Client add(Client client);
     Page<Client> getAll(Pageable pageable);
 }
 

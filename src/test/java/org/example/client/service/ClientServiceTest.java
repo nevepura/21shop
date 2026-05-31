@@ -52,10 +52,10 @@ class ClientServiceTest {
     }
 
     @Test
-    void save_shouldReturnClientWithGeneratedId() {
+    void add_shouldReturnClientWithGeneratedId() {
         when(clientRepository.save(any(ClientEntity.class))).thenReturn(clientEntity);
 
-        Client result = clientService.save(client);
+        Client result = clientService.add(client);
 
         assertNotNull(result);
         assertEquals(1, result.getId());
@@ -67,10 +67,10 @@ class ClientServiceTest {
     }
 
     @Test
-    void save_shouldMapAllFieldsToEntity() {
+    void add_shouldMapAllFieldsToEntity() {
         when(clientRepository.save(any(ClientEntity.class))).thenReturn(clientEntity);
 
-        clientService.save(client);
+        clientService.add(client);
 
         verify(clientRepository).save(argThat(entity ->
                 "Mario".equals(entity.getName()) &&

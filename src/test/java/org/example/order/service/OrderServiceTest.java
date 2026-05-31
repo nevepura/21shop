@@ -1,7 +1,6 @@
 package org.example.order.service;
 
 import org.example.order.entity.OrderEntity;
-import org.example.product.entity.ProductEntity;
 import org.example.product.model.Product;
 import org.example.product.service.ProductService;
 import org.example.exception.InvalidOrderUpdateException;
@@ -52,7 +51,7 @@ class OrderServiceTest {
     }
 
     @Test
-    void save_shouldReturnOrderWithStatusStarted() {
+    void add_shouldReturnOrderWithStatusStarted() {
         Product product = new Product();
         product.setId(20);
         product.setStock(10);
@@ -66,7 +65,7 @@ class OrderServiceTest {
         when(productService.updateStock(eq(20), anyInt())).thenReturn(product);
         when(orderRepository.save(any(OrderEntity.class))).thenReturn(orderEntity);
 
-        Order result = orderService.save(order);
+        Order result = orderService.add(order);
 
         assertNotNull(result);
         assertEquals(OrderStatus.STARTED, result.getStatus());
@@ -104,7 +103,7 @@ class OrderServiceTest {
     }
 
     @Test
-    void update_shouldUpdateFieldsAndReturnUpdatedOrder() {
+    void updateStatus_shouldUpdateStatusFieldsAndReturnUpdatedOrder() {
         int reqOrderId = 1;
         int reqQuantity = 5;
 
@@ -124,7 +123,7 @@ class OrderServiceTest {
         when(orderRepository.findById(reqOrderId)).thenReturn(Optional.of(orderEntity));
         when(orderRepository.save(any(OrderEntity.class))).thenReturn(updatedEntity);
 
-        Order result = orderService.update(1, updateRequest);
+        Order result = orderService.updateStatus(1, OrderStatus.COMPLETED);
 
         assertNotNull(result);
         assertEquals(OrderStatus.COMPLETED, result.getStatus());
@@ -135,7 +134,7 @@ class OrderServiceTest {
     }
 
     @Test
-    void update_shouldThrowWhenOrderIsAlreadyCompleted() {
+    void updateStatusStatus_shouldThrowWhenOrderIsAlreadyCompleted() {
         orderEntity.setStatus(OrderStatus.COMPLETED);
 
         Order updateRequest = new Order();
@@ -143,7 +142,7 @@ class OrderServiceTest {
 
         when(orderRepository.findById(1)).thenReturn(Optional.of(orderEntity));
 
-        assertThrows(InvalidOrderUpdateException.class, () -> orderService.update(1, updateRequest));
+        assertThrows(InvalidOrderUpdateException.class, () -> orderService.updateStatus(1, OrderStatus.COMPLETED));
         verify(orderRepository, never()).save(any());
     }
 

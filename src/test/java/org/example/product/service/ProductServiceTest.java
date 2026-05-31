@@ -48,10 +48,10 @@ class ProductServiceTest {
     }
 
     @Test
-    void save_shouldReturnProductWithGeneratedId() {
+    void add_shouldReturnProductWithGeneratedId() {
         when(productRepository.save(any(ProductEntity.class))).thenReturn(productEntity);
 
-        Product result = productService.save(product);
+        Product result = productService.add(product);
 
         assertNotNull(result);
         assertEquals(1, result.getId());
@@ -62,10 +62,10 @@ class ProductServiceTest {
     }
 
     @Test
-    void save_shouldMapAllFieldsToEntity() {
+    void add_shouldMapAllFieldsToEntity() {
         when(productRepository.save(any(ProductEntity.class))).thenReturn(productEntity);
 
-        productService.save(product);
+        productService.add(product);
 
         verify(productRepository).save(argThat(entity ->
                 "PROD-001".equals(entity.getCode()) &&

@@ -48,6 +48,7 @@ public class MappingUtils {
 
     public static ClientEntity toEntity(Client client) {
         return ClientEntity.builder()
+                .id(client.getId())
                 .name(client.getName())
                 .surname(client.getSurname())
                 .birthDate(client.getBirthDate())
@@ -86,6 +87,7 @@ public class MappingUtils {
 
     public static ProductEntity toEntity(Product product) {
         return ProductEntity.builder()
+                .id(product.getId())
                 .code(product.getCode())
                 .name(product.getName())
                 .stock(product.getStock())
@@ -126,6 +128,7 @@ public class MappingUtils {
 
     public static OrderEntity toEntity(Order order) {
         return OrderEntity.builder()
+                .id(order.getId())
                 .clientId(order.getClientId())
                 .productId(order.getProductId())
                 .quantity(order.getQuantity())

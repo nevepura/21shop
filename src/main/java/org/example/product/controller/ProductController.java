@@ -22,7 +22,7 @@ public class ProductController {
 
     @PostMapping()
     public ResponseEntity<ProductAddResponse> add(@RequestBody ProductAddRequest request) {
-        Product saved = productService.save(MappingUtils.toModel(request.getProductDto()));
+        Product saved = productService.add(MappingUtils.toModel(request.getProductDto()));
         ProductAddResponse response = new ProductAddResponse();
         response.setProductDto(MappingUtils.toDto(saved));
         return ResponseEntity.status(HttpStatus.CREATED).body(response);

@@ -22,7 +22,8 @@ public class ClientServiceImpl implements ClientService {
     }
 
     @Override
-    public Client save(Client client) {
+    public Client add(Client client) {
+        client.setId(null);
         ClientEntity saved = clientRepository.save(MappingUtils.toEntity(client));
         return MappingUtils.toModel(saved);
     }

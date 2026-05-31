@@ -22,7 +22,7 @@ public class ClientController {
 
     @PostMapping()
     public ResponseEntity<ClientAddResponse> add(@RequestBody ClientAddRequest request) {
-        Client saved = clientService.save(MappingUtils.toModel(request.getClientDto()));
+        Client saved = clientService.add(MappingUtils.toModel(request.getClientDto()));
         ClientAddResponse response = new ClientAddResponse();
         response.setClientDto(MappingUtils.toDto(saved));
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
