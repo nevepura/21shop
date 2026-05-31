@@ -82,6 +82,7 @@ public class MappingUtils {
         product.setCode(entity.getCode());
         product.setName(entity.getName());
         product.setStock(entity.getStock());
+        product.setVersion(entity.getVersion());
         return product;
     }
 
@@ -91,6 +92,7 @@ public class MappingUtils {
                 .code(product.getCode())
                 .name(product.getName())
                 .stock(product.getStock())
+                .version(product.getVersion())
                 .build();
     }
 

@@ -41,7 +41,10 @@ public class ProductServiceImpl implements ProductService {
     public Product updateStock(Integer productId, int newStock) {
         ProductEntity entity = productRepository.findById(productId)
                 .orElseThrow(() -> new IllegalArgumentException("Product not found: " + productId));
-        entity.setStock(newStock);
-        return MappingUtils.toModel(productRepository.save(entity));
+
+        Product product = MappingUtils.toModel(entity);
+        product.setStock(newStock);
+
+        return MappingUtils.toModel(productRepository.save(MappingUtils.toEntity(product)));
     }
 }

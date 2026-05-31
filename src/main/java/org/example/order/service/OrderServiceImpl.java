@@ -89,7 +89,9 @@ public class OrderServiceImpl implements OrderService {
             throw new InvalidOrderUpdateException(id, entity.getStatus().name());
         }
 
-        entity.setDeletedAt(LocalDateTime.now());
-        orderRepository.save(entity);
+        Order order = MappingUtils.toModel(entity);
+        order.setDeletedAt(LocalDateTime.now());
+
+        orderRepository.save(MappingUtils.toEntity(order));
     }
 }

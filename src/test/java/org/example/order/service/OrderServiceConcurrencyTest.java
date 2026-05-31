@@ -52,14 +52,14 @@ class OrderServiceConcurrencyTest {
 
         // 3. Commit the first copy – DB version becomes 1
         transactionTemplate.execute(status -> {
-            firstCopy.setStock(9);
+            firstCopy.updateStock(9);
             return productRepository.save(firstCopy);
         });
 
         // 4. Trying to commit the second copy (version = 0) must fail
         assertThrows(ObjectOptimisticLockingFailureException.class, () ->
                 transactionTemplate.execute(status -> {
-                    secondCopy.setStock(8);
+                    secondCopy.updateStock(8);
                     return productRepository.save(secondCopy);
                 })
         );

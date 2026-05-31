@@ -6,7 +6,6 @@ import org.example.order.model.OrderStatus;
 import java.time.LocalDateTime;
 
 @Getter
-@Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor

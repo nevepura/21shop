@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Getter
-@Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -19,5 +18,9 @@ public class ProductEntity {
     private Integer stock;
     @Version
     private Long version;
+
+    public void updateStock(int newStock) {
+        this.stock = newStock;
+    }
 }
 

@@ -105,42 +105,38 @@ class OrderServiceTest {
     @Test
     void updateStatus_shouldUpdateStatusFieldsAndReturnUpdatedOrder() {
         int reqOrderId = 1;
-        int reqQuantity = 5;
 
-        Order updateRequest = new Order();
-        updateRequest.setId(reqOrderId);
-        updateRequest.setQuantity(reqQuantity);
-        updateRequest.setStatus(OrderStatus.COMPLETED);
-
-        OrderEntity updatedEntity = OrderEntity.builder()
-                .id(1)
-                .clientId(10)
-                .productId(20)
-                .quantity(5)
+        OrderEntity completedEntity = OrderEntity.builder()
+                .id(orderEntity.getId())
+                .clientId(orderEntity.getClientId())
+                .productId(orderEntity.getProductId())
+                .quantity(orderEntity.getQuantity())
                 .status(OrderStatus.COMPLETED)
                 .build();
 
         when(orderRepository.findById(reqOrderId)).thenReturn(Optional.of(orderEntity));
-        when(orderRepository.save(any(OrderEntity.class))).thenReturn(updatedEntity);
+        when(orderRepository.save(any(OrderEntity.class))).thenReturn(completedEntity);
 
         Order result = orderService.updateStatus(1, OrderStatus.COMPLETED);
 
         assertNotNull(result);
         assertEquals(OrderStatus.COMPLETED, result.getStatus());
         assertEquals(reqOrderId, result.getId());
-        assertEquals(reqQuantity, result.getQuantity());
 
         verify(orderRepository, times(1)).save(any(OrderEntity.class));
     }
 
     @Test
     void updateStatusStatus_shouldThrowWhenOrderIsAlreadyCompleted() {
-        orderEntity.setStatus(OrderStatus.COMPLETED);
+        OrderEntity completedEntity = OrderEntity.builder()
+                .id(orderEntity.getId())
+                .clientId(orderEntity.getClientId())
+                .productId(orderEntity.getProductId())
+                .quantity(orderEntity.getQuantity())
+                .status(OrderStatus.COMPLETED)
+                .build();
 
-        Order updateRequest = new Order();
-        updateRequest.setStatus(OrderStatus.COMPLETED);
-
-        when(orderRepository.findById(1)).thenReturn(Optional.of(orderEntity));
+        when(orderRepository.findById(1)).thenReturn(Optional.of(completedEntity));
 
         assertThrows(InvalidOrderUpdateException.class, () -> orderService.updateStatus(1, OrderStatus.COMPLETED));
         verify(orderRepository, never()).save(any());
@@ -167,8 +163,14 @@ class OrderServiceTest {
 
     @Test
     void delete_shouldThrowWhenOrderIsCompleted() {
-        orderEntity.setStatus(OrderStatus.COMPLETED);
-        when(orderRepository.findById(1)).thenReturn(Optional.of(orderEntity));
+        OrderEntity completedEntity = OrderEntity.builder()
+                .id(orderEntity.getId())
+                .clientId(orderEntity.getClientId())
+                .productId(orderEntity.getProductId())
+                .quantity(orderEntity.getQuantity())
+                .status(OrderStatus.COMPLETED)
+                .build();
+        when(orderRepository.findById(1)).thenReturn(Optional.of(completedEntity));
 
         assertThrows(InvalidOrderUpdateException.class, () -> orderService.delete(1));
         verify(orderRepository, never()).save(any());

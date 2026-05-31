@@ -8,5 +8,6 @@ public class Product {
     private String code;
     private String name;
     private Integer stock;
+    private Long version;
 }
 
